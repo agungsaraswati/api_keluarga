@@ -23,6 +23,14 @@ class KeluargaController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
+        // If the request appears to be the signed-query from the client (contains Kriteria and hashcode
+        // and an API-KEY header), delegate to the signing handler so clients can POST to /api/keluarga
+        // instead of /api/keluarga/get-data.
+        if ($request->has('Kriteria') && $request->has('hashcode') && $request->header('API-KEY')) {
+            return $this->getDataWithSigning($request);
+        }
+
+        // Otherwise treat as a normal create (store) request
         $validated = $request->validate([
             'nama_lengkap' => 'required|string|max:100',
             'hubungan' => 'required|string|max:50',
@@ -160,7 +168,8 @@ class KeluargaController extends Controller
 
         // --- 2. Tentukan Kunci Rahasia (Ambil dari slide) ---
         // PENTING: Seharusnya ini disimpan di file .env, jangan di-hardcode.
-        $serverApiKey = 'ZMNBUSiUJCynNjRPK3A3oYXDUFPrgLuWokQvXvCEwPX6Q8KzhlgbzcjW7btWvr8L7';
+    // Use API key provided by user (keep secret in production -> use .env)
+    $serverApiKey = 'ZMNBUSJUCjyNjRPK3A3oYXDUFPrgLuWoKqQvXcEWPx6Q8KzhIgbzcjW7btWvr8L7';
         $serverHashKey = 'R4h4s14';
 
         // --- 3. Validasi 1: API-KEY (Autentikasi) ---

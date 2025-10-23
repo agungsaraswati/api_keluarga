@@ -22,3 +22,6 @@ Route::apiResource('/keluarga', KeluargaController::class);
 // Rute untuk menampilkan data berdasarkan hash
 Route::get('keluarga/has/{hash}', [KeluargaController::class, 'showByHas']);
 
+// Route untuk menerima POST dengan signing dari client Flutter / other clients
+Route::post('keluarga/get-data', [KeluargaController::class, 'getDataWithSigning']);
+
