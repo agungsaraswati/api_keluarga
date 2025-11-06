@@ -11,9 +11,21 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        //
+    ->withMiddleware(function (Middleware $middleware) {
+        
+        // ---------------------------------------------------
+        // TAMBAHKAN DI SINI
+        // Ini adalah pengganti $routeMiddleware di Kernel.php
+        $middleware->alias([
+            'cek.api.key' => \App\Http\Middleware\CekApiKey::class,
+            
+            // 'auth:api' dari JWT biasanya akan terdaftar otomatis
+            // oleh package-nya, tetapi jika tidak, Anda
+            // mungkin perlu mendaftarkannya juga di sini.
+        ]);
+        // ---------------------------------------------------
+
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
-        //
+    ->withExceptions(function (Exceptions $exceptions) {
+        // ...
     })->create();

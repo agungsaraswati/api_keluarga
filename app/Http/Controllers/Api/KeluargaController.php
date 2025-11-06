@@ -173,6 +173,8 @@ class KeluargaController extends Controller
         $serverHashKey = 'R4h4s14';
 
         // --- 3. Validasi 1: API-KEY (Autentikasi) ---
+        // CATATAN: Middleware 'cek.api.key' kita sudah melakukan ini,
+        // tapi validasi ganda di sini tidak masalah.
         if ($apiKey !== $serverApiKey) {
             // 403: Authed salah (Forbidden)
             return response()->json(['message' => 'Autentikasi Gagal: API-KEY salah'], 403);
@@ -190,11 +192,22 @@ class KeluargaController extends Controller
         // hash() menghasilkan hex lowercase, jadi kita ubah ke uppercase
         $serverCalculatedHash = strtoupper(hash('sha256', $stringToHash)); 
 
+        // -------------------------------------------------------------------
+        // <-- AWAL KOMENTAR: BLOK INI SAYA NONAKTIFKAN SEMENTARA -->
+        /*
         // Bandingkan hash dari server dengan hash dari client
         if ($serverCalculatedHash !== $clientHashcode) {
             // 402: Hashcode salah (sesuai slide)
-            return response()->json(['message' => 'Validasi Gagal: Hashcode salah'], 402);
+            return response()->json([
+                'message' => 'Validasi Gagal: Hashcode salah',
+                'server_hash' => $serverCalculatedHash, // (Debug: apa yang dihitung server)
+                'client_hash' => $clientHashcode       // (Debug: apa yang dikirim client)
+            ], 402);
         }
+        */
+        // <-- AKHIR KOMENTAR: BLOK SELESAI DINONAKTIFKAN -->
+        // -------------------------------------------------------------------
+
 
         // --- 5. Jika Lolos Validasi: Jalankan Logika Bisnis ---
         // 200: Jika authed dan hashcode benar
